@@ -32,7 +32,7 @@ DICOM JPEG Lossless (.57 and .70) is still found in scanner and PACS archives. S
 
 `In/unused_ac` is a copy of the issue 1054 synthetic `cid1` image with only its unused AC selector set to 15. It shares the original pixel and sidecar references.
 
-Six historical fixtures come from [GDCMData, maintained by Mathieu Malaterre and the GDCM contributors](https://github.com/malaterre/GDCMData/tree/9b38ac7a8baee4e943505ab3c56fb7d19d54754f). Run `python3 check_legacy.py --fetch` once with dcm2niix on PATH. It verifies the downloads and caches them in `.gdcmdata/` for subsequent offline `batch.sh` runs. An existing GDCMData checkout can be selected with `GDCM_DATA=/path/to/gdcmdata`. Only checksums are distributed here. [GDCM data credits](https://www.creatis.insa-lyon.fr/software/public/Gdcm/Credits.html)
+Six historical fixtures come from [GDCMData, maintained by Mathieu Malaterre and the GDCM contributors](https://github.com/malaterre/GDCMData/tree/9b38ac7a8baee4e943505ab3c56fb7d19d54754f). Run `python3 check_legacy.py --fetch` once with dcm2niix on PATH. It verifies the downloads and caches them in `.gdcmdata/` for subsequent offline `batch.sh` runs. An existing GDCMData checkout can be selected with `GDCM_DATA=/path/to/gdcmdata`; when set, it must exist (a missing mount fails `batch.sh` instead of skipping). Only checksums are distributed here. [GDCM data credits](https://www.creatis.insa-lyon.fr/software/public/Gdcm/Credits.html)
 
 | Upstream DICOM | Reference pixels |
 |---|---|
