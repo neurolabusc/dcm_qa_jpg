@@ -12,20 +12,21 @@ from urllib.request import urlopen
 
 SOURCE = "https://raw.githubusercontent.com/malaterre/GDCMData/9b38ac7a8baee4e943505ab3c56fb7d19d54754f/"
 CACHE = Path(__file__).resolve().parent / ".gdcmdata"
-# SHA-256 of the source DICOM and of the little-endian reference voxel array.
+# SHA-256 of the source DICOM and of the little-endian reference voxel array, then the reference
+# NIfTI datatype, scl_slope and scl_inter: the voxel bytes alone do not fix signedness or scaling.
 CASES = {
     "SignedShortLosslessBug": (
         "ca326514457dfbf21c3ed9f2046e4f52d5d0e8f0beecd2ecc1c06cb12407a907",
-        "38a7e1034d006d5cdf81bcc9f9c16e1e8c534e8a9cc3fd25b4d7e2d9a634f025"),
+        "38a7e1034d006d5cdf81bcc9f9c16e1e8c534e8a9cc3fd25b4d7e2d9a634f025", 4, 1.0, -1024.0),
     "MITRA_CORNELL": (
         "43e42d00a1f91785760a60c6ae093dd1879ce05cba68091e41e34747b814f51f",
-        "2ba62888fadd472c690a284d3f5fd610f111240e000abdcc5155eff5a0c2b34b"),
+        "2ba62888fadd472c690a284d3f5fd610f111240e000abdcc5155eff5a0c2b34b", 512, 1.0, 0.0),
     "JPEGLosslessSeNonZero": (
         "ebc4c79229f80a282e181cd05eda436287c89cdec9e66a765e06b278164aa6b7",
-        "5f3770c9432d0ebd6e72dbaf05ac30e06514f56f5e09defc23726189354b9d85"),
+        "5f3770c9432d0ebd6e72dbaf05ac30e06514f56f5e09defc23726189354b9d85", 4, 1.0, 0.0),
     "JPEGLosslessYBR_FULL_422": (
         "60eeb235fe980e8dc8310e280819659fb71656592c12c5fe1307233aea20adab",
-        "e211d96df0c75c9eb98489797f48bd9c976bade6c93f1d9f47da60571855f94b"),
+        "e211d96df0c75c9eb98489797f48bd9c976bade6c93f1d9f47da60571855f94b", 128, 1.0, 0.0),
 }
 
 
@@ -35,7 +36,7 @@ def main():
     parser.add_argument("--data", type=Path, default=os.environ.get("GDCM_DATA") or CACHE)
     parser.add_argument("--converter", default=os.environ.get("exenam", "dcm2niix"))
     args = parser.parse_args()
-    for name, (source_hash, pixel_hash) in CASES.items():
+    for name, (source_hash, pixel_hash, datatype, slope, inter) in CASES.items():
         path = args.data / (name + ".dcm")
         if not path.exists() and args.fetch:
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -67,6 +68,9 @@ def main():
             offset = int(struct.unpack_from("<f", nifti, 108)[0])
             if hashlib.sha256(nifti[offset:]).hexdigest() != pixel_hash:
                 raise SystemExit(f"{name}: voxel checksum mismatch")
+            got = (struct.unpack_from("<h", nifti, 70)[0],) + struct.unpack_from("<ff", nifti, 112)
+            if got != (datatype, slope, inter):
+                raise SystemExit(f"{name}: datatype/scl_slope/scl_inter {got} != {(datatype, slope, inter)}")
             print(f"PASS {name}")
 
 

@@ -111,8 +111,11 @@ set -x
 diff -x '.*' -br "$refdir" "$outdir" -I ConversionSoftwareVersion -I BidsGuess
 set +x
 if [[ "$indir" == "$basedir/In" ]]; then
-    if [[ -d "$basedir/.gdcmdata" || -n "${GDCM_DATA:-}" ]]; then
-        python3 "$basedir/check_legacy.py" --converter "$exenam"
+    # The checker and its cache live beside this script, which basedir may not be.
+    scriptdir="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
+    gdcmdata=${GDCM_DATA:-$scriptdir/.gdcmdata}
+    if [[ -d "$gdcmdata" ]]; then
+        python3 "$scriptdir/check_legacy.py" --converter "$exenam" --data "$gdcmdata"
     else
         echo "Historical SOF3 fixtures skipped. Enable with python3 check_legacy.py --fetch."
     fi

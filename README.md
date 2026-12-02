@@ -41,7 +41,7 @@ Four historical fixtures come from [GDCMData, maintained by Mathieu Malaterre an
 | `JPEGLosslessSeNonZero.dcm` | Nonstandard lossless scan parameters. GDCM 3.2.7 `gdcmconv --raw`. |
 | `JPEGLosslessYBR_FULL_422.dcm` | Lossless color with YBR_FULL_422. GDCM 3.2.7 `gdcmconv --raw`. |
 
-Reference hashes cover the little-endian NIfTI voxel bytes after converting each independently decompressed image with `-g i --big-endian n -b n -z n -l o -s y`.
+References are the SHA-256 of the little-endian NIfTI voxel bytes plus the NIfTI datatype, `scl_slope` and `scl_inter` (the bytes alone do not fix signedness or scaling), after converting each independently decompressed image with `-g i --big-endian n -b n -z n -l o -s y`.
 
 ## Running
 
