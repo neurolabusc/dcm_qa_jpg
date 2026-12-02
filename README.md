@@ -26,6 +26,23 @@ The synthetic files are valid: DCMTK 3.7.0 (`dcmdjpeg`), GDCM 3.2.7 (`gdcmconv -
 
 `Ref/` for these was made by decompressing with `dcmdjpeg` and converting with dcm2niix. Sidecars match those of the compressed files. The lossy baseline and extended images instead hold dcm2niix's own (nanojpeg) decode, which differs from DCMTK's: ±1 for 12-bit and 8-bit grayscale, up to 20 for 4:2:2 RGB chroma upsampling. TurboJPEG builds may differ the same way. Rerunning `make_tool_cases.sh` gives the lossy cases new SOP Instance UIDs; pixels and `Ref/` are unchanged.
 
+## Historical SOF3 encodings
+
+DICOM JPEG Lossless (.57 and .70) is still found in scanner and PACS archives. Some early encoders overflowed predictor 6 on signed 16-bit data or wrote extra bits for a category-16 difference. Other files carry arbitrary component labels or values in unused scan fields. The decoder must validate the Huffman table indices it uses, the scan component count, and the sample precision. A lossless scan uses only a DC Huffman table, so ignoring its unused AC selector preserves readable images without weakening those checks. [ITU-T T.81, Annexes B and H](https://www.w3.org/Graphics/JPEG/itu-t81.pdf) · [DCMTK workarounds](https://support.dcmtk.org/docs/dcmdjpeg.html) · [dcm2niix PR #1068](https://github.com/rordenlab/dcm2niix/pull/1068)
+
+`In/unused_ac` is a copy of the issue 1054 synthetic `cid1` image with only its unused AC selector set to 15. It shares the original pixel and sidecar references.
+
+Four historical fixtures come from [GDCMData, maintained by Mathieu Malaterre and the GDCM contributors](https://github.com/malaterre/GDCMData/tree/9b38ac7a8baee4e943505ab3c56fb7d19d54754f). Run `python3 check_legacy.py --fetch` once with dcm2niix on PATH. It verifies the downloads and caches them in `.gdcmdata/` for subsequent offline `batch.sh` runs. An existing GDCMData checkout can be selected with `GDCM_DATA=/path/to/gdcmdata`. Only checksums are distributed here. [GDCM data credits](https://www.creatis.insa-lyon.fr/software/public/Gdcm/Credits.html)
+
+| Upstream DICOM | Reference pixels |
+|---|---|
+| `SignedShortLosslessBug.dcm` | Signed 16-bit .57, predictor 6. DCMTK 3.7.0 `dcmdjpeg +w6`. |
+| `MITRA_CORNELL.dcm` | 16-bit .70. DCMTK 3.7.0 `dcmdjpeg +wc`. The current planar decode error with empty output is an expected failure. A successful decode must match the reference. |
+| `JPEGLosslessSeNonZero.dcm` | Nonstandard lossless scan parameters. GDCM 3.2.7 `gdcmconv --raw`. |
+| `JPEGLosslessYBR_FULL_422.dcm` | Lossless color with YBR_FULL_422. GDCM 3.2.7 `gdcmconv --raw`. |
+
+Reference hashes cover the little-endian NIfTI voxel bytes after converting each independently decompressed image with `-g i --big-endian n -b n -z n -l o -s y`.
+
 ## Running
 
 Run `batch.sh` (`exenam=/path/dcm2niix ./batch.sh` for a specific build). It converts each `In/` folder to `Out/`, continues past failed conversions, and diffs against `Ref/`. Fixed in dcm2niix `development` after v1.0.20261024, where everything passes, also under AddressSanitizer (`make sanitize`). On v1.0.20261024 the extended, fragments and `dcmtk_baseline_fmap` echo 1 outputs are missing, and AddressSanitizer aborts on `cid87`, `cid255` and `gdcm_lossless_rgb`. TurboJPEG builds still reject 12-bit extended.

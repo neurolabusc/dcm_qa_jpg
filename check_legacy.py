@@ -1,0 +1,74 @@
+"""Check historical GDCMData SOF3 images against independent pixel references."""
+
+import argparse
+import hashlib
+import os
+from pathlib import Path
+import struct
+import subprocess
+import tempfile
+from urllib.request import urlopen
+
+
+SOURCE = "https://raw.githubusercontent.com/malaterre/GDCMData/9b38ac7a8baee4e943505ab3c56fb7d19d54754f/"
+CACHE = Path(__file__).resolve().parent / ".gdcmdata"
+# SHA-256 of the source DICOM and of the little-endian reference voxel array.
+CASES = {
+    "SignedShortLosslessBug": (
+        "ca326514457dfbf21c3ed9f2046e4f52d5d0e8f0beecd2ecc1c06cb12407a907",
+        "38a7e1034d006d5cdf81bcc9f9c16e1e8c534e8a9cc3fd25b4d7e2d9a634f025"),
+    "MITRA_CORNELL": (
+        "43e42d00a1f91785760a60c6ae093dd1879ce05cba68091e41e34747b814f51f",
+        "2ba62888fadd472c690a284d3f5fd610f111240e000abdcc5155eff5a0c2b34b"),
+    "JPEGLosslessSeNonZero": (
+        "ebc4c79229f80a282e181cd05eda436287c89cdec9e66a765e06b278164aa6b7",
+        "5f3770c9432d0ebd6e72dbaf05ac30e06514f56f5e09defc23726189354b9d85"),
+    "JPEGLosslessYBR_FULL_422": (
+        "60eeb235fe980e8dc8310e280819659fb71656592c12c5fe1307233aea20adab",
+        "e211d96df0c75c9eb98489797f48bd9c976bade6c93f1d9f47da60571855f94b"),
+}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--fetch", action="store_true", help="download missing DICOMs from GDCMData")
+    parser.add_argument("--data", type=Path, default=os.environ.get("GDCM_DATA") or CACHE)
+    parser.add_argument("--converter", default=os.environ.get("exenam", "dcm2niix"))
+    args = parser.parse_args()
+    for name, (source_hash, pixel_hash) in CASES.items():
+        path = args.data / (name + ".dcm")
+        if not path.exists() and args.fetch:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with urlopen(SOURCE + path.name, timeout=30) as response:
+                data = response.read()
+            if hashlib.sha256(data).hexdigest() != source_hash:
+                raise SystemExit(f"{name}: download checksum mismatch")
+            with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as tmp:
+                tmp.write(data)
+            os.replace(tmp.name, path)
+        if not path.is_file():
+            raise SystemExit(f"Missing {path}. Run check_legacy.py --fetch.")
+        if hashlib.sha256(path.read_bytes()).hexdigest() != source_hash:
+            raise SystemExit(f"{name}: input checksum mismatch")
+
+        with tempfile.TemporaryDirectory() as out:
+            run = subprocess.run(
+                [args.converter, "-g", "i", "--big-endian", "n", "-b", "n", "-z", "n",
+                 "-l", "o", "-s", "y", "-f", "grid", "-o", out, path],
+                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+            if (name == "MITRA_CORNELL" and run.returncode == 1
+                    and "decode_JPEG_SOF_0XC3: Decode planar failed" in run.stdout
+                    and not any(Path(out).iterdir())):
+                print(f"XFAIL {name}: known Cornell entropy-coding failure")
+                continue
+            if run.returncode:
+                raise SystemExit(f"{name}: conversion failed ({run.returncode})\n{run.stdout}")
+            nifti = (Path(out) / "grid.nii").read_bytes()
+            offset = int(struct.unpack_from("<f", nifti, 108)[0])
+            if hashlib.sha256(nifti[offset:]).hexdigest() != pixel_hash:
+                raise SystemExit(f"{name}: voxel checksum mismatch")
+            print(f"PASS {name}")
+
+
+if __name__ == "__main__":
+    main()
