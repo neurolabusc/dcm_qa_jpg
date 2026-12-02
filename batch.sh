@@ -71,7 +71,7 @@ if [ ! -d "$refdir" ]; then
 fi
 
 if [ ! -d "$outdir" ]; then
- mkdir ${outdir}
+ mkdir "${outdir}"
 fi
 
 if [ ! -z "$(ls "$outdir")" ]; then
@@ -92,7 +92,7 @@ set +x
 exists python3 &&
     {
         printf "\n\n\nValidating JSON files.\n\n\n"
-        for file in $outdir/*.json; do
+        for file in "$outdir"/*.json; do
             echo -n "$file "
             ! python3 -m json.tool "$file" > /dev/null || echo " --  Valid."
         done
@@ -101,7 +101,7 @@ exists python3 &&
 
 #remove macOS hidden files if they exist
 dsstore=${refdir}/.DS_Store
-[ -e $dsstore ] && rm "$dsstore"
+[ -e "$dsstore" ] && rm "$dsstore"
 dsstore=${outdir}/.DS_Store
 [ -e "$dsstore" ] && rm "$dsstore"
 

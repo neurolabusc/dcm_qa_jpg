@@ -70,6 +70,9 @@ def main():
                 continue
             if run.returncode:
                 raise SystemExit(f"{name}: conversion failed ({run.returncode})\n{run.stdout}")
+            files = sorted(p.name for p in Path(out).iterdir())
+            if files != ["grid.nii"]:
+                raise SystemExit(f"{name}: unexpected outputs {files}")
             nifti = (Path(out) / "grid.nii").read_bytes()
             offset = int(struct.unpack_from("<f", nifti, 108)[0])
             if hashlib.sha256(nifti[offset:]).hexdigest() != pixel_hash:
