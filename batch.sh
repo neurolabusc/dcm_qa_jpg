@@ -114,7 +114,8 @@ if [[ "$indir" == "$basedir/In" ]]; then
     # The checker and its cache live beside this script, which basedir may not be.
     scriptdir="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
     gdcmdata=${GDCM_DATA:-$scriptdir/.gdcmdata}
-    if [[ -d "$gdcmdata" ]]; then
+    # An explicit GDCM_DATA must exist: a missing mount fails rather than skipping.
+    if [[ -n "${GDCM_DATA:-}" || -d "$gdcmdata" ]]; then
         python3 "$scriptdir/check_legacy.py" --converter "$exenam" --data "$gdcmdata"
     else
         echo "Historical SOF3 fixtures skipped. Enable with python3 check_legacy.py --fetch."
