@@ -32,7 +32,7 @@ DICOM JPEG Lossless (.57 and .70) is still found in scanner and PACS archives. S
 
 `In/unused_ac` is a copy of the issue 1054 synthetic `cid1` image with only its unused AC selector set to 15. It shares the original pixel and sidecar references.
 
-Four historical fixtures come from [GDCMData, maintained by Mathieu Malaterre and the GDCM contributors](https://github.com/malaterre/GDCMData/tree/9b38ac7a8baee4e943505ab3c56fb7d19d54754f). Run `python3 check_legacy.py --fetch` once with dcm2niix on PATH. It verifies the downloads and caches them in `.gdcmdata/` for subsequent offline `batch.sh` runs. An existing GDCMData checkout can be selected with `GDCM_DATA=/path/to/gdcmdata`. Only checksums are distributed here. [GDCM data credits](https://www.creatis.insa-lyon.fr/software/public/Gdcm/Credits.html)
+Six historical fixtures come from [GDCMData, maintained by Mathieu Malaterre and the GDCM contributors](https://github.com/malaterre/GDCMData/tree/9b38ac7a8baee4e943505ab3c56fb7d19d54754f). Run `python3 check_legacy.py --fetch` once with dcm2niix on PATH. It verifies the downloads and caches them in `.gdcmdata/` for subsequent offline `batch.sh` runs. An existing GDCMData checkout can be selected with `GDCM_DATA=/path/to/gdcmdata`. Only checksums are distributed here. [GDCM data credits](https://www.creatis.insa-lyon.fr/software/public/Gdcm/Credits.html)
 
 | Upstream DICOM | Reference pixels |
 |---|---|
@@ -40,6 +40,8 @@ Four historical fixtures come from [GDCMData, maintained by Mathieu Malaterre an
 | `MITRA_CORNELL.dcm` | 16-bit .70. DCMTK 3.7.0 `dcmdjpeg +wc`. The current planar decode error with empty output is an expected failure. A successful decode must match the reference. |
 | `JPEGLosslessSeNonZero.dcm` | Nonstandard lossless scan parameters. GDCM 3.2.7 `gdcmconv --raw`. |
 | `JPEGLosslessYBR_FULL_422.dcm` | Lossless color with YBR_FULL_422. GDCM 3.2.7 `gdcmconv --raw`. |
+| `gdcm-JPEG-LossLess3a.dcm` | eFilm 12-bit .70 CT, rescale slope 1.0002441. Pixel data lacks its sequence delimiter: DCMTK 3.7.0 rejects the file. GDCM 3.2.7 `gdcmconv --raw`. |
+| `gdcm-JPEG-LossLessThoravision.dcm` | eFilm 15-bit .70 CR, 1876×2076. GDCM 3.2.7 `gdcmconv --raw`, identical to DCMTK 3.7.0 `dcmdjpeg`. |
 
 References are the SHA-256 of the little-endian NIfTI voxel bytes plus the NIfTI datatype, `scl_slope` and `scl_inter` (the bytes alone do not fix signedness or scaling), after converting each independently decompressed image with `-g i --big-endian n -b n -z n -l o -s y`.
 

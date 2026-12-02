@@ -27,6 +27,12 @@ CASES = {
     "JPEGLosslessYBR_FULL_422": (
         "60eeb235fe980e8dc8310e280819659fb71656592c12c5fe1307233aea20adab",
         "e211d96df0c75c9eb98489797f48bd9c976bade6c93f1d9f47da60571855f94b", 128, 1.0, 0.0),
+    "gdcm-JPEG-LossLess3a": (
+        "356d7d692f62eb159245d30be7cd480579a29a84769dce6d99e64026bde3aa9d",
+        "a370d785476161d54a7a3fa1a9a21d13e63f6a494ff979798686313ad850e4a6", 4, 1.000244140625, -1024.0),
+    "gdcm-JPEG-LossLessThoravision": (
+        "9746a02952839501f0d8a657ee8935898f059cee528aa801fa3c94d4da90b3d7",
+        "8f8fb6d11441d10ae9ad5b76dc17ed357f822e8fdc8a7f338fe295d6c477153c", 4, 1.0, 0.0),
 }
 
 
