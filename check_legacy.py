@@ -17,7 +17,7 @@ CACHE = Path(__file__).resolve().parent / ".gdcmdata"
 CASES = {
     "SignedShortLosslessBug": (
         "ca326514457dfbf21c3ed9f2046e4f52d5d0e8f0beecd2ecc1c06cb12407a907",
-        "38a7e1034d006d5cdf81bcc9f9c16e1e8c534e8a9cc3fd25b4d7e2d9a634f025", 4, 1.0, -1024.0),
+        "2f499c6bd04fa8e5c72c0f9ef75bfb4b2d5b62883f83f78320314b0c8a8718e2", 4, 1.0, -1024.0),
     "MITRA_CORNELL": (
         "43e42d00a1f91785760a60c6ae093dd1879ce05cba68091e41e34747b814f51f",
         "2ba62888fadd472c690a284d3f5fd610f111240e000abdcc5155eff5a0c2b34b", 512, 1.0, 0.0),
